@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Online Book Store</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+      color: #333;
+    }
+
+    header {
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      color: rgb(255, 255, 255);
+      text-align: center;
+      padding: 40px 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 2.5rem;
+      font-weight: 700;
+    }
+
+    main {
+      padding: 30px;
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    h2 {
+      margin: 30px 0 20px;
+      color: #444;
+      border-left: 6px solid #fcc625;
+      padding-left: 10px;
+    }
+
+    /* Book grid */
+    #book-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 25px;
+      list-style: none;
+      padding: 0;
+    }
+
+    #book-list li {
+      background: #fff;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    #book-list li:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    #book-list strong {
+      font-size: 18px;
+      margin-bottom: 6px;
+      display: block;
+      color: #222;
+    }
+
+    #book-list em {
+      font-size: 13px;
+      color: #777;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    #book-list span {
+      font-weight: 600;
+      color: #25fc50;
+      margin-bottom: 12px;
+    }
+
+    #book-list select {
+      margin-bottom: 10px;
+      padding: 6px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+
+    #book-list button {
+      padding: 10px 15px;
+      background: linear-gradient(135deg, #2575fc, #6a11cb);
+      border: none;
+      border-radius: 8px;
+      color: rgb(213, 19, 19);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.25s ease; 
+      margin-top: 6px;
+    }
+
+    #book-list button:hover:not(:disabled) {
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      transform: scale(1.05);
+    }
+
+    #book-list button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    /* Details section */
+    .details {
+      display: none;
+      margin-top: 12px;
+      font-size: 14px;
+      color: #555;
+    }
+
+    .details img {
+      width: 100%;
+      max-height: 200px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    /* Cart */
+    #cart-container {
+      background: #fff;
+      padding: 25px;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+      margin-top: 20px;
+    }
+
+    #cart-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 15px 0;
+    }
+
+    #cart-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+      font-size: 14px;
+    }
+
+    #cart-list li:last-child { border-bottom: none; }
+
+    #cart-list button {
+      padding: 6px 12px;
+      background: #ff4d4f;
+      border: none;
+      border-radius: 6px;
+      color: white;
+      cursor: pointer;
+      font-size: 12px;
+      transition: background 0.2s;
+    }
+
+    #cart-list button:hover {
+      background: #d9363e;
+    }
+
+    #total-price {
+      font-weight: bold;
+      margin-top: 10px;
+      font-size: 16px;
+      text-align: right;
+    }
+
+    #checkout-btn {
+      display: block;
+      margin: 20px auto 0;
+      padding: 12px 18px;
+      background: linear-gradient(135deg, #28a745, #20c997);
+      border: none;
+      border-radius: 10px;
+      color: white;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 600;
+      transition: all 0.25s ease;
+    }
+
+    #checkout-btn:hover {
+      background: linear-gradient(135deg, #20c997, #28a745);
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📚 Modern Book Store</h1>
+  </header>
+
+  <main>
+    <h2>Available Books</h2>
+    <ul id="book-list"></ul>
+
+    <h2>Your Shopping Cart</h2>
+    <div id="cart-container">
+      <ul id="cart-list"></ul>
+      <p id="total-price">Total: $0.00</p>
+      <button id="checkout-btn">Proceed to Checkout</button>
+    </div>
+  </main>
+
+  <script>
+    // Book Data (with details)
+    const books = [
+      { title: "Clean Code", author: "Robert C. Martin", price: 35.99, availability: "in stock", genre: "Programming", year: 2008, rating: 4.8, image: "https://covers.openlibrary.org/b/id/9641981-L.jpg" },
+      { title: "You Don’t Know JS Yet", author: "Kyle Simpson", price: 30.00, availability: "in stock", genre: "JavaScript", year: 2020, rating: 4.7, image: "https://covers.openlibrary.org/b/id/10404166-L.jpg" },
+      { title: "Eloquent JavaScript", author: "Marijn Haverbeke", price: 28.50, availability: "out of stock", genre: "JavaScript", year: 2018, rating: 4.5, image: "https://eloquentjavascript.net/img/cover.jpg" },
+      { title: "JavaScript: The Good Parts", author: "Douglas Crockford", price: 25.99, availability: "in stock", genre: "JavaScript", year: 2008, rating: 4.4, image: "https://covers.openlibrary.org/b/id/6979861-L.jpg" },
+      { title: "Learning JavaScript Design Patterns", author: "Addy Osmani", price: 50.00, availability: "in stock", genre: "JavaScript", year: 2012, rating: 4.6, image: "https://covers.openlibrary.org/b/id/8231851-L.jpg" },
+      { title: "Effective JavaScript", author: "David Herman", price: 60.00, availability: "in stock", genre: "Programming", year: 2012, rating: 4.5, image: "https://covers.openlibrary.org/b/id/7779254-L.jpg" },
+      { title: "JavaScript: The Definitive Guide", author: "David Flanagan", price: 70.00, availability: "in stock", genre: "JavaScript", year: 2020, rating: 4.9, image: "https://covers.openlibrary.org/b/id/11153244-L.jpg" }
+    ];
+
+    let cart = [];
+
+    function addToCart(book, quantity) {
+      cart.push({ ...book, quantity });
+      renderCart();
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      renderCart();
+    }
+
+    function calculateTotal() {
+      return cart.reduce((total, book) => total + book.price * book.quantity, 0).toFixed(2);
+    }
+
+    function toggleDetails(index) {
+      const details = document.getElementById(`details-${index}`);
+      details.style.display = details.style.display === "block" ? "none" : "block";
+    }
+
+    function renderBooks() {
+      const bookList = document.getElementById('book-list');
+      bookList.innerHTML = '';
+
+      books.forEach((book, index) => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <strong>${book.title}</strong>
+          <em>by ${book.author}</em>
+          <span>$${book.price}</span>
+          <em>(${book.availability})</em>
+          <select id="qty-${index}">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+          </select>
+          <button ${book.availability === 'out of stock' ? 'disabled' : ''} onclick="addToCart(books[${index}], parseInt(document.getElementById('qty-${index}').value))">Add to Cart</button>
+          <button onclick="toggleDetails(${index})">View Details</button>
+          <div id="details-${index}" class="details">
+            <img src="${book.image}" alt="${book.title} cover">
+            <p><b>Genre:</b> ${book.genre}</p>
+            <p><b>Publication Year:</b> ${book.year}</p>
+            <p><b>Rating:</b> ⭐ ${book.rating}</p>
+          </div>
+        `;
+        bookList.appendChild(li);
+      });
+    }
+
+    function renderCart() {
+      const cartList = document.getElementById('cart-list');
+      const totalPrice = document.getElementById('total-price');
+
+      cartList.innerHTML = '';
+      cart.forEach((book, index) => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+          ${book.title} (x${book.quantity}) - $${(book.price * book.quantity).toFixed(2)}
+          <button onclick="removeFromCart(${index})">Remove</button>
+        `;
+        cartList.appendChild(li);
+      });
+
+      totalPrice.textContent = `Total: $${calculateTotal()}`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderBooks();
+      renderCart();
+    });
+  </script>
+</body>
+</html>
+
+
+
